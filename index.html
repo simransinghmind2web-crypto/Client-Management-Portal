@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ClientNexus — Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg2: #0f1420;
+    --bg3: #151b2e;
+    --surface: #1a2236;
+    --surface2: #1f2840;
+    --border: rgba(99,130,255,0.12);
+    --accent: #4f7cff;
+    --accent2: #7c5cff;
+    --accent3: #00d4aa;
+    --accent4: #ff6b6b;
+    --accent5: #ffb347;
+    --text: #e8ecf8;
+    --text2: #8892b0;
+    --text3: #4a5568;
+    --glow: rgba(79,124,255,0.15);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before{
+    content:'';position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events:none;z-index:9999;opacity:.4;
+  }
+
+  /* ─────────── LOGIN SCREEN ─────────── */
+  #login-screen{
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;position:relative;
+    background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(79,124,255,0.18),transparent),
+               radial-gradient(ellipse 60% 50% at 80% 80%,rgba(124,92,255,0.12),transparent),
+               var(--bg);
+  }
+  .login-card{
+    width:420px;max-width:calc(100vw - 32px);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:44px 40px;
+    position:relative;
+    box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04) inset;
+    animation:slideUp .6s cubic-bezier(.22,1,.36,1) both;
+  }
+  .login-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));
+    border-radius:20px 20px 0 0;
+  }
+  .brand{
+    font-family:'Syne',sans-serif;font-weight:800;font-size:22px;
+    letter-spacing:-.5px;margin-bottom:6px;
+    background:linear-gradient(135deg,var(--accent),var(--accent3));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .login-sub{font-size:13px;color:var(--text2);margin-bottom:32px;}
+  .tab-row{display:flex;gap:4px;margin-bottom:28px;background:var(--bg2);padding:4px;border-radius:10px;}
+  .tab-btn{
+    flex:1;padding:8px;border:none;background:none;
+    font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+    color:var(--text2);border-radius:8px;cursor:pointer;transition:.2s;
+  }
+  .tab-btn.active{background:var(--surface2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:7px;letter-spacing:.3px;text-transform:uppercase;}
+  .field input{
+    width:100%;padding:11px 14px;
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);color:var(--text);
+    font-family:'DM Sans',sans-serif;font-size:14px;
+    outline:none;transition:.2s;
+  }
+  .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.15);}
+  .field input::placeholder{color:var(--text3);}
+  .forgot{font-size:12px;color:var(--accent);text-decoration:none;float:right;margin-top:-14px;margin-bottom:14px;display:block;}
+  .btn-primary{
+    width:100%;padding:13px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+    cursor:pointer;transition:.2s;letter-spacing:.3px;
+    box-shadow:0 4px 20px rgba(79,124,255,.4);
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(79,124,255,.5);}
+  .btn-primary:active{transform:translateY(0);}
+  .divider{text-align:center;color:var(--text3);font-size:12px;margin:20px 0;position:relative;}
+  .divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+  .divider::before{left:0;}.divider::after{right:0;}
+  .otp-option{
+    width:100%;padding:11px;border:1px solid var(--border);border-radius:var(--radius-sm);
+    background:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;
+    cursor:pointer;transition:.2s;
+  }
+  .otp-option:hover{background:var(--surface2);color:var(--text);}
+  .security-note{display:flex;align-items:center;gap:7px;margin-top:22px;color:var(--text3);font-size:11px;}
+  .security-note svg{flex-shrink:0;}
+
+  /* ─────────── APP SHELL ─────────── */
+  #app{display:none;min-height:100vh;flex-direction:row;}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:240px;flex-shrink:0;background:var(--bg2);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    padding:28px 0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .sidebar-brand{
+    font-family:'Syne',sans-serif;font-weight:800;font-size:18px;
+    padding:0 22px 24px;
+    background:linear-gradient(135deg,var(--accent),var(--accent3));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    border-bottom:1px solid var(--border);margin-bottom:16px;
+  }
+  .nav-section-title{
+    font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--text3);padding:12px 22px 6px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:10px 22px;cursor:pointer;border-radius:0;
+    transition:.15s;color:var(--text2);font-size:13.5px;font-weight:500;
+    position:relative;border-left:3px solid transparent;
+  }
+  .nav-item:hover{background:var(--surface);color:var(--text);}
+  .nav-item.active{
+    background:linear-gradient(90deg,rgba(79,124,255,.1),transparent);
+    color:var(--accent);border-left-color:var(--accent);
+  }
+  .nav-item .badge{
+    margin-left:auto;background:var(--accent4);color:#fff;
+    font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;
+  }
+  .nav-icon{width:17px;height:17px;flex-shrink:0;opacity:.8;}
+  .sidebar-user{
+    margin-top:auto;padding:16px 22px;border-top:1px solid var(--border);
+    display:flex;align-items:center;gap:11px;
+  }
+  .avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#fff;
+    flex-shrink:0;
+  }
+  .user-info .name{font-size:13px;font-weight:600;color:var(--text);}
+  .user-info .role{font-size:11px;color:var(--text3);}
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .topbar{
+    display:flex;align-items:center;padding:18px 28px;
+    border-bottom:1px solid var(--border);background:var(--bg2);
+    gap:16px;position:sticky;top:0;z-index:10;
+  }
+  .topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;flex:1;}
+  .search-box{
+    display:flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:8px 14px;
+    font-size:13px;color:var(--text2);cursor:text;
+    transition:.2s;min-width:200px;
+  }
+  .search-box:hover{border-color:rgba(79,124,255,.3);}
+  .topbar-actions{display:flex;gap:8px;}
+  .icon-btn{
+    width:36px;height:36px;border-radius:var(--radius-sm);
+    background:var(--surface);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:.2s;position:relative;
+  }
+  .icon-btn:hover{background:var(--surface2);border-color:var(--accent);}
+  .notif-dot{
+    width:8px;height:8px;background:var(--accent4);border-radius:50%;
+    position:absolute;top:6px;right:6px;border:2px solid var(--bg2);
+  }
+
+  /* CONTENT */
+  .content{padding:28px;overflow-y:auto;flex:1;}
+  .page{display:none;}
+  .page.active{display:block;animation:fadeIn .3s ease;}
+
+  /* STATS ROW */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+  .stat-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;
+    transition:.2s;
+  }
+  .stat-card:hover{border-color:rgba(79,124,255,.3);transform:translateY(-2px);}
+  .stat-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  }
+  .stat-card.blue::before{background:linear-gradient(90deg,var(--accent2),var(--accent));}
+  .stat-card.green::before{background:linear-gradient(90deg,#00b894,var(--accent3));}
+  .stat-card.orange::before{background:linear-gradient(90deg,#e17055,var(--accent5));}
+  .stat-card.red::before{background:linear-gradient(90deg,var(--accent4),#ee5a24);}
+  .stat-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px;}
+  .stat-value{font-family:'Syne',sans-serif;font-weight:700;font-size:28px;color:var(--text);margin-bottom:6px;}
+  .stat-change{font-size:12px;color:var(--accent3);display:flex;align-items:center;gap:4px;}
+  .stat-change.neg{color:var(--accent4);}
+  .stat-icon{
+    position:absolute;right:18px;top:18px;
+    width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    opacity:.15;
+  }
+  .stat-card.blue .stat-icon{background:var(--accent);}
+  .stat-card.green .stat-icon{background:var(--accent3);}
+  .stat-card.orange .stat-icon{background:var(--accent5);}
+  .stat-card.red .stat-icon{background:var(--accent4);}
+
+  /* GRID LAYOUT */
+  .dash-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+  @media(max-width:900px){.dash-grid{grid-template-columns:1fr;}}
+
+  /* CARDS */
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:22px;margin-bottom:20px;
+  }
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;}
+  .card-action{font-size:12px;color:var(--accent);cursor:pointer;font-weight:500;}
+  .card-action:hover{text-decoration:underline;}
+
+  /* ACTIVITY TABLE */
+  .activity-table{width:100%;border-collapse:collapse;}
+  .activity-table th{
+    font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;
+    color:var(--text3);padding:0 12px 12px 0;text-align:left;
+  }
+  .activity-table td{
+    padding:11px 12px 11px 0;border-top:1px solid var(--border);
+    font-size:13px;color:var(--text2);vertical-align:middle;
+  }
+  .activity-table tr:hover td{background:rgba(79,124,255,.03);}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  }
+  .status-pill.success{background:rgba(0,212,170,.12);color:var(--accent3);}
+  .status-pill.pending{background:rgba(255,179,71,.12);color:var(--accent5);}
+  .status-pill.error{background:rgba(255,107,107,.12);color:var(--accent4);}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  /* NOTIFICATION LIST */
+  .notif-item{
+    display:flex;gap:13px;padding:13px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .notif-item:last-child{border-bottom:none;}
+  .notif-icon-wrap{
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .notif-icon-wrap.blue{background:rgba(79,124,255,.15);}
+  .notif-icon-wrap.green{background:rgba(0,212,170,.12);}
+  .notif-icon-wrap.orange{background:rgba(255,179,71,.12);}
+  .notif-text{font-size:13px;color:var(--text2);line-height:1.5;}
+  .notif-text strong{color:var(--text);font-weight:500;}
+  .notif-time{font-size:11px;color:var(--text3);margin-top:3px;}
+
+  /* QUICK ACTIONS */
+  .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+  .quick-btn{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:16px;
+    cursor:pointer;transition:.2s;text-align:left;
+    display:flex;align-items:center;gap:12px;
+  }
+  .quick-btn:hover{border-color:var(--accent);background:rgba(79,124,255,.06);}
+  .quick-btn-icon{
+    width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .quick-btn-label{font-size:13px;font-weight:500;color:var(--text);}
+  .quick-btn-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+  /* PAGE TITLE */
+  .page-heading{
+    font-family:'Syne',sans-serif;font-weight:800;font-size:24px;
+    margin-bottom:6px;
+  }
+  .page-sub{font-size:14px;color:var(--text2);margin-bottom:24px;}
+
+  /* STATEMENT LIST */
+  .stmt-item{
+    display:flex;align-items:center;gap:16px;padding:15px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .stmt-item:last-child{border-bottom:none;}
+  .stmt-icon{
+    width:42px;height:42px;border-radius:10px;
+    background:rgba(79,124,255,.12);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .stmt-info{flex:1;}
+  .stmt-name{font-size:14px;font-weight:500;color:var(--text);}
+  .stmt-meta{font-size:12px;color:var(--text3);margin-top:3px;}
+  .btn-sm{
+    padding:6px 14px;border:1px solid var(--accent);border-radius:6px;
+    background:none;color:var(--accent);font-family:'DM Sans',sans-serif;
+    font-size:12px;font-weight:600;cursor:pointer;transition:.2s;
+  }
+  .btn-sm:hover{background:var(--accent);color:#fff;}
+
+  /* FILTER BAR */
+  .filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+  .filter-select{
+    background:var(--surface);border:1px solid var(--border);
+    color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;
+    padding:8px 14px;border-radius:var(--radius-sm);outline:none;cursor:pointer;
+  }
+  .filter-select:focus{border-color:var(--accent);}
+
+  /* PROFILE FORM */
+  .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:640px){.profile-grid{grid-template-columns:1fr;}}
+  .form-group{display:flex;flex-direction:column;gap:7px;}
+  .form-group label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);}
+  .form-group input,.form-group select,.form-group textarea{
+    background:var(--bg2);border:1px solid var(--border);
+    color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;
+    padding:10px 14px;border-radius:var(--radius-sm);outline:none;transition:.2s;
+  }
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+  .form-group textarea{resize:vertical;min-height:90px;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+  .toggle-label{font-size:14px;color:var(--text);}
+  .toggle-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+  .toggle{width:44px;height:24px;background:var(--surface2);border-radius:12px;position:relative;cursor:pointer;transition:.2s;}
+  .toggle.on{background:var(--accent);}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+  .toggle.on::after{transform:translateX(20px);}
+  .btn-save{
+    padding:11px 28px;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+    cursor:pointer;transition:.2s;box-shadow:0 4px 16px rgba(79,124,255,.35);
+    margin-top:24px;
+  }
+  .btn-save:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(79,124,255,.45);}
+
+  /* SERVICE / TICKETS */
+  .ticket-item{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:18px;margin-bottom:12px;
+    display:flex;align-items:flex-start;gap:14px;transition:.2s;
+  }
+  .ticket-item:hover{border-color:rgba(79,124,255,.3);}
+  .ticket-num{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600;}
+  .ticket-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px;}
+  .ticket-meta{font-size:12px;color:var(--text3);}
+  .ticket-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+
+  /* SUPPORT CHAT */
+  .chat-window{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;
+    display:flex;flex-direction:column;height:460px;
+  }
+  .chat-header{
+    background:var(--surface2);padding:14px 18px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:11px;
+  }
+  .online-dot{width:8px;height:8px;background:#00d4aa;border-radius:50%;animation:pulse 2s infinite;}
+  .chat-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;}
+  .msg{max-width:75%;padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;}
+  .msg.in{background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;align-self:flex-start;}
+  .msg.out{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
+  .msg-time{font-size:10px;opacity:.6;margin-top:4px;}
+  .chat-input{
+    padding:12px 18px;border-top:1px solid var(--border);
+    display:flex;gap:10px;background:var(--surface2);
+  }
+  .chat-input input{
+    flex:1;background:var(--bg2);border:1px solid var(--border);
+    color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;
+    padding:9px 14px;border-radius:var(--radius-sm);outline:none;
+  }
+  .chat-input input:focus{border-color:var(--accent);}
+  .btn-send{
+    padding:9px 18px;border:none;border-radius:var(--radius-sm);
+    background:var(--accent);color:#fff;font-family:'DM Sans',sans-serif;
+    font-size:13px;font-weight:600;cursor:pointer;transition:.2s;
+  }
+  .btn-send:hover{background:var(--accent2);}
+
+  /* ADMIN */
+  .admin-banner{
+    background:linear-gradient(135deg,rgba(124,92,255,.15),rgba(79,124,255,.1));
+    border:1px solid rgba(124,92,255,.25);border-radius:var(--radius);
+    padding:18px 22px;margin-bottom:24px;display:flex;align-items:center;gap:14px;
+  }
+  .admin-badge{
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    color:#fff;font-size:11px;font-weight:700;padding:4px 10px;
+    border-radius:20px;letter-spacing:.5px;
+  }
+  .progress-bar{background:var(--surface2);border-radius:6px;height:6px;overflow:hidden;margin-top:8px;}
+  .progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
+
+  /* ANIMATIONS */
+  @keyframes slideUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:4px;}
+
+  /* SECTION DIVIDER */
+  .section-divider{height:1px;background:var(--border);margin:24px 0;}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="brand">ClientNexus</div>
+    <div class="login-sub">Secure Client Portal — Welcome back</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab(this,'password')">Password</button>
+      <button class="tab-btn" onclick="switchTab(this,'otp')">OTP Login</button>
+    </div>
+
+    <!-- Password Tab -->
+    <div id="tab-password">
+      <div class="field">
+        <label>Email / Mobile</label>
+        <input type="email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••"/>
+      </div>
+      <a class="forgot" href="#">Forgot password?</a>
+      <button class="btn-primary" onclick="doLogin()">Sign In Securely</button>
+      <div class="divider">or</div>
+      <button class="otp-option" onclick="switchTabByName('otp')">Continue with OTP</button>
+    </div>
+
+    <!-- OTP Tab -->
+    <div id="tab-otp" style="display:none;">
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" placeholder="+91 98765 43210"/>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Send OTP & Continue</button>
+    </div>
+
+    <div class="security-note">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      256-bit SSL encrypted · 2FA available · Data never shared
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SHELL ══════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">ClientNexus</div>
+
+    <div class="nav-section-title">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('statements',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Statements
+    </div>
+    <div class="nav-item" onclick="showPage('services',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Services
+      <span class="badge">3</span>
+    </div>
+
+    <div class="nav-section-title" style="margin-top:8px;">Account</div>
+    <div class="nav-item" onclick="showPage('profile',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile Settings
+    </div>
+    <div class="nav-item" onclick="showPage('notifications',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notifications
+      <span class="badge">5</span>
+    </div>
+    <div class="nav-item" onclick="showPage('support',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Support
+    </div>
+
+    <div class="nav-section-title" style="margin-top:8px;">Admin</div>
+    <div class="nav-item" onclick="showPage('admin',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Admin Panel
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar">AK</div>
+      <div class="user-info">
+        <div class="name">Arjun Kumar</div>
+        <div class="role">Premium Client</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Search anything…
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" title="Notifications">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </div>
+        <div class="icon-btn" title="Logout" onclick="doLogout()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD PAGE ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-heading">Good morning, Arjun 👋</div>
+        <div class="page-sub">Here's your account overview for April 2026</div>
+
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><svg width="20" height="20" fill="currentColor" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div>
+            <div class="stat-label">Account Balance</div>
+            <div class="stat-value">₹2.4L</div>
+            <div class="stat-change">↑ 8.3% this month</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Active Services</div>
+            <div class="stat-value">7</div>
+            <div class="stat-change">↑ 2 new added</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-label">Open Tickets</div>
+            <div class="stat-value">3</div>
+            <div class="stat-change neg">↑ 1 awaiting response</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label">Pending Actions</div>
+            <div class="stat-value">2</div>
+            <div class="stat-change neg">Needs your attention</div>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <div class="quick-btn" onclick="showPage('statements',document.querySelector('[onclick*=statements]'))">
+            <div class="quick-btn-icon" style="background:rgba(79,124,255,.12)">
+              <svg width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div><div class="quick-btn-label">View Statements</div><div class="quick-btn-sub">Download reports</div></div>
+          </div>
+          <div class="quick-btn" onclick="showPage('services',document.querySelector('[onclick*=services]'))">
+            <div class="quick-btn-icon" style="background:rgba(0,212,170,.1)">
+              <svg width="18" height="18" fill="none" stroke="var(--accent3)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <div><div class="quick-btn-label">Raise a Request</div><div class="quick-btn-sub">New ticket</div></div>
+          </div>
+          <div class="quick-btn" onclick="showPage('profile',document.querySelector('[onclick*=profile]'))">
+            <div class="quick-btn-icon" style="background:rgba(255,179,71,.1)">
+              <svg width="18" height="18" fill="none" stroke="var(--accent5)" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div><div class="quick-btn-label">Update Profile</div><div class="quick-btn-sub">Personal details</div></div>
+          </div>
+          <div class="quick-btn" onclick="showPage('support',document.querySelector('[onclick*=support]'))">
+            <div class="quick-btn-icon" style="background:rgba(255,107,107,.1)">
+              <svg width="18" height="18" fill="none" stroke="var(--accent4)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div><div class="quick-btn-label">Live Support</div><div class="quick-btn-sub">Chat with us</div></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Recent Transactions</div>
+                <div class="card-action" onclick="showPage('statements',document.querySelector('[onclick*=statements]'))">View all →</div>
+              </div>
+              <table class="activity-table">
+                <thead><tr><th>Description</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><strong style="color:var(--text)">Monthly Statement</strong></td><td>Apr 01</td><td>—</td><td><span class="status-pill success"><span class="status-dot"></span>Generated</span></td></tr>
+                  <tr><td><strong style="color:var(--text)">Service Renewal</strong></td><td>Mar 28</td><td>₹4,200</td><td><span class="status-pill success"><span class="status-dot"></span>Paid</span></td></tr>
+                  <tr><td><strong style="color:var(--text)">Document Upload</strong></td><td>Mar 24</td><td>—</td><td><span class="status-pill pending"><span class="status-dot"></span>Pending</span></td></tr>
+                  <tr><td><strong style="color:var(--text)">Consultation</strong></td><td>Mar 19</td><td>₹1,500</td><td><span class="status-pill success"><span class="status-dot"></span>Completed</span></td></tr>
+                  <tr><td><strong style="color:var(--text)">Profile Update</strong></td><td>Mar 14</td><td>—</td><td><span class="status-pill error"><span class="status-dot"></span>Failed</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Notifications</div><div class="card-action">Mark all read</div></div>
+              <div class="notif-item">
+                <div class="notif-icon-wrap blue">
+                  <svg width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                </div>
+                <div><div class="notif-text"><strong>April statement</strong> is now available for download.</div><div class="notif-time">2 hours ago</div></div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon-wrap orange">
+                  <svg width="16" height="16" fill="none" stroke="var(--accent5)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div><div class="notif-text"><strong>KYC update</strong> required before Apr 15.</div><div class="notif-time">Yesterday</div></div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon-wrap green">
+                  <svg width="16" height="16" fill="none" stroke="var(--accent3)" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div><div class="notif-text"><strong>Ticket #1082</strong> resolved successfully.</div><div class="notif-time">2 days ago</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STATEMENTS PAGE ── -->
+      <div class="page" id="page-statements">
+        <div class="page-heading">Statements & Reports</div>
+        <div class="page-sub">Download and filter your documents</div>
+
+        <div class="filter-bar">
+          <select class="filter-select"><option>All Types</option><option>Monthly Statement</option><option>Tax Report</option><option>Transaction Summary</option></select>
+          <select class="filter-select"><option>2026</option><option>2025</option><option>2024</option></select>
+          <select class="filter-select"><option>All Months</option><option>January</option><option>February</option><option>March</option><option>April</option></select>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Available Documents</div></div>
+          <div class="stmt-item">
+            <div class="stmt-icon"><svg width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="stmt-info"><div class="stmt-name">April 2026 — Monthly Statement</div><div class="stmt-meta">PDF · 284 KB · Generated Apr 01, 2026</div></div>
+            <button class="btn-sm">⬇ Download</button>
+          </div>
+          <div class="stmt-item">
+            <div class="stmt-icon"><svg width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="stmt-info"><div class="stmt-name">March 2026 — Monthly Statement</div><div class="stmt-meta">PDF · 310 KB · Generated Mar 01, 2026</div></div>
+            <button class="btn-sm">⬇ Download</button>
+          </div>
+          <div class="stmt-item">
+            <div class="stmt-icon"><svg width="20" height="20" fill="none" stroke="var(--accent5)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="stmt-info"><div class="stmt-name">FY 2025–26 — Annual Tax Report</div><div class="stmt-meta">PDF · 1.2 MB · Generated Mar 31, 2026</div></div>
+            <button class="btn-sm">⬇ Download</button>
+          </div>
+          <div class="stmt-item">
+            <div class="stmt-icon"><svg width="20" height="20" fill="none" stroke="var(--accent3)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="stmt-info"><div class="stmt-name">Q4 2025 — Transaction Summary</div><div class="stmt-meta">XLSX · 98 KB · Generated Jan 10, 2026</div></div>
+            <button class="btn-sm">⬇ Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SERVICES PAGE ── -->
+      <div class="page" id="page-services">
+        <div class="page-heading">Services & Requests</div>
+        <div class="page-sub">Track, raise, and manage your service interactions</div>
+
+        <div style="margin-bottom:20px;">
+          <button class="btn-save" style="margin-top:0;">+ Raise New Request</button>
+        </div>
+
+        <div class="ticket-item">
+          <div style="flex:1">
+            <div class="ticket-num">TICKET #1085</div>
+            <div class="ticket-title">Request for KYC document update</div>
+            <div class="ticket-meta">Raised: Apr 02, 2026 · Category: Compliance</div>
+          </div>
+          <div class="ticket-right">
+            <span class="status-pill pending"><span class="status-dot"></span>In Progress</span>
+            <div style="font-size:11px;color:var(--text3)">Assigned to: Priya S.</div>
+          </div>
+        </div>
+        <div class="ticket-item">
+          <div style="flex:1">
+            <div class="ticket-num">TICKET #1083</div>
+            <div class="ticket-title">Appointment booking — Financial review</div>
+            <div class="ticket-meta">Raised: Mar 28, 2026 · Category: Consultation</div>
+          </div>
+          <div class="ticket-right">
+            <span class="status-pill pending"><span class="status-dot"></span>Scheduled</span>
+            <div style="font-size:11px;color:var(--text3)">Apr 10, 2026 · 11:00 AM</div>
+          </div>
+        </div>
+        <div class="ticket-item">
+          <div style="flex:1">
+            <div class="ticket-num">TICKET #1082</div>
+            <div class="ticket-title">Statement discrepancy — March 2026</div>
+            <div class="ticket-meta">Raised: Mar 20, 2026 · Category: Billing</div>
+          </div>
+          <div class="ticket-right">
+            <span class="status-pill success"><span class="status-dot"></span>Resolved</span>
+            <div style="font-size:11px;color:var(--text3)">Closed Mar 25</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE PAGE ── -->
+      <div class="page" id="page-profile">
+        <div class="page-heading">Profile & Settings</div>
+        <div class="page-sub">Manage your personal information and preferences</div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:20px;">Personal Information</div>
+          <div class="profile-grid">
+            <div class="form-group"><label>First Name</label><input type="text" value="Arjun"/></div>
+            <div class="form-group"><label>Last Name</label><input type="text" value="Kumar"/></div>
+            <div class="form-group"><label>Email Address</label><input type="email" value="arjun.kumar@email.com"/></div>
+            <div class="form-group"><label>Mobile</label><input type="tel" value="+91 98765 43210"/></div>
+            <div class="form-group"><label>City</label><input type="text" value="Mumbai"/></div>
+            <div class="form-group"><label>Pincode</label><input type="text" value="400001"/></div>
+          </div>
+          <button class="btn-save">Save Changes</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:20px;">Security</div>
+          <div class="profile-grid">
+            <div class="form-group"><label>Current Password</label><input type="password" placeholder="••••••••"/></div>
+            <div class="form-group"><label>New Password</label><input type="password" placeholder="••••••••"/></div>
+          </div>
+          <button class="btn-save">Update Password</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px;">Communication Preferences</div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Email Notifications</div><div class="toggle-sub">Receive updates and statements via email</div></div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">SMS Alerts</div><div class="toggle-sub">Get OTP and transaction alerts</div></div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Marketing Communications</div><div class="toggle-sub">Offers and service updates</div></div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div><div class="toggle-label">Two-Factor Authentication</div><div class="toggle-sub">Extra layer of security on login</div></div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTIFICATIONS PAGE ── -->
+      <div class="page" id="page-notifications">
+        <div class="page-heading">Notifications & Alerts</div>
+        <div class="page-sub">Stay updated on all your account activity</div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">All Notifications</div><div class="card-action">Mark all as read</div></div>
+          <div class="notif-item">
+            <div class="notif-icon-wrap blue"><svg width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+            <div><div class="notif-text"><strong>April 2026 Statement</strong> is ready. Download now from Statements.</div><div class="notif-time">Today, 09:12 AM</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon-wrap orange"><svg width="16" height="16" fill="none" stroke="var(--accent5)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div><div class="notif-text"><strong>Action Required:</strong> KYC documents must be updated by April 15, 2026.</div><div class="notif-time">Yesterday, 04:30 PM</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon-wrap green"><svg width="16" height="16" fill="none" stroke="var(--accent3)" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div><div class="notif-text"><strong>Ticket #1082</strong> resolved. Your billing concern has been addressed.</div><div class="notif-time">Mar 25, 02:15 PM</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon-wrap blue"><svg width="16" height="16" fill="none" stroke="var(--accent)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <div><div class="notif-text"><strong>Appointment confirmed</strong> for Apr 10, 2026 at 11:00 AM with your advisor.</div><div class="notif-time">Mar 28, 11:00 AM</div></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon-wrap green"><svg width="16" height="16" fill="none" stroke="var(--accent3)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div><div class="notif-text"><strong>2FA enabled</strong> successfully on your account for added security.</div><div class="notif-time">Mar 20, 08:45 AM</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUPPORT PAGE ── -->
+      <div class="page" id="page-support">
+        <div class="page-heading">Help & Support</div>
+        <div class="page-sub">We're here to help — chat with our team or browse FAQs</div>
+
+        <div class="dash-grid">
+          <div>
+            <div class="chat-window">
+              <div class="chat-header">
+                <div class="avatar" style="width:30px;height:30px;font-size:11px;">PS</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Priya S. — Support Agent</div>
+                  <div style="font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px;"><span class="online-dot"></span>Online now</div>
+                </div>
+              </div>
+              <div class="chat-messages" id="chat-msgs">
+                <div class="msg in">Hello Arjun! Welcome to ClientNexus support. How can I assist you today?<div class="msg-time">09:10 AM</div></div>
+                <div class="msg out">Hi! I have a query about my March statement.<div class="msg-time">09:11 AM</div></div>
+                <div class="msg in">Of course! I can see your account. Could you share the specific line item you're unsure about?<div class="msg-time">09:11 AM</div></div>
+              </div>
+              <div class="chat-input">
+                <input id="chat-input" type="text" placeholder="Type your message…" onkeydown="if(event.key==='Enter')sendMsg()"/>
+                <button class="btn-send" onclick="sendMsg()">Send</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px;">Submit a Query</div>
+              <div class="form-group" style="margin-bottom:14px;"><label>Subject</label><input type="text" placeholder="Brief description…"/></div>
+              <div class="form-group" style="margin-bottom:14px;"><label>Category</label><select><option>Billing</option><option>Technical</option><option>Account</option><option>Compliance</option></select></div>
+              <div class="form-group" style="margin-bottom:14px;"><label>Message</label><textarea placeholder="Describe your issue in detail…"></textarea></div>
+              <button class="btn-save" style="margin-top:0;width:100%;">Submit Query</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN PAGE ── -->
+      <div class="page" id="page-admin">
+        <div class="page-heading">Admin Panel</div>
+        <div class="page-sub">Business backend — manage clients, documents, and engagement</div>
+
+        <div class="admin-banner">
+          <span class="admin-badge">ADMIN</span>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--text)">You have administrative access</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:3px;">Role-based control · All actions are logged · Encrypted access</div>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card blue"><div class="stat-label">Total Clients</div><div class="stat-value">148</div><div class="stat-change">↑ 12 this month</div></div>
+          <div class="stat-card green"><div class="stat-label">Docs Uploaded</div><div class="stat-value">340</div><div class="stat-change">↑ 24 this week</div></div>
+          <div class="stat-card orange"><div class="stat-label">Open Requests</div><div class="stat-value">17</div><div class="stat-change neg">5 awaiting reply</div></div>
+          <div class="stat-card red"><div class="stat-label">Security Alerts</div><div class="stat-value">1</div><div class="stat-change neg">Needs review</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Client Accounts</div><div class="card-action">+ Add Client</div></div>
+            <table class="activity-table">
+              <thead><tr><th>Client</th><th>Tier</th><th>Last Active</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong style="color:var(--text)">Arjun Kumar</strong></td><td>Premium</td><td>Today</td><td><span class="status-pill success"><span class="status-dot"></span>Active</span></td></tr>
+                <tr><td><strong style="color:var(--text)">Meera Iyer</strong></td><td>Standard</td><td>Apr 01</td><td><span class="status-pill success"><span class="status-dot"></span>Active</span></td></tr>
+                <tr><td><strong style="color:var(--text)">Rajan Shetty</strong></td><td>Premium</td><td>Mar 29</td><td><span class="status-pill pending"><span class="status-dot"></span>KYC Pending</span></td></tr>
+                <tr><td><strong style="color:var(--text)">Ananya Das</strong></td><td>Basic</td><td>Mar 10</td><td><span class="status-pill error"><span class="status-dot"></span>Suspended</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:16px;">System Health</div>
+              <div style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--text2)">Data Processing</span><span style="color:var(--accent3)">92%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+              </div>
+              <div style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--text2)">Storage Used</span><span style="color:var(--accent5)">67%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:67%;background:linear-gradient(90deg,#e17055,var(--accent5))"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--text2)">API Uptime</span><span style="color:var(--accent3)">99.9%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:99.9%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<script>
+  // ─── TAB SWITCH ───
+  function switchTab(btn, name) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-password').style.display = name==='password'?'block':'none';
+    document.getElementById('tab-otp').style.display      = name==='otp'?'block':'none';
+  }
+  function switchTabByName(name) {
+    const btn = document.querySelector(`.tab-btn[onclick*="${name}"]`);
+    if(btn) switchTab(btn, name);
+  }
+
+  // ─── LOGIN ───
+  function doLogin() {
+    document.getElementById('login-screen').style.display='none';
+    const app = document.getElementById('app');
+    app.style.display='flex';
+  }
+
+  // ─── LOGOUT ───
+  function doLogout() {
+    document.getElementById('app').style.display='none';
+    document.getElementById('login-screen').style.display='flex';
+  }
+
+  // ─── PAGE NAVIGATION ───
+  const pageTitles = {
+    dashboard:'Dashboard', statements:'Statements & Reports',
+    services:'Services & Requests', profile:'Profile Settings',
+    notifications:'Notifications', support:'Help & Support', admin:'Admin Panel'
+  };
+  function showPage(name, navEl) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('page-'+name).classList.add('active');
+    if(navEl) navEl.classList.add('active');
+    document.getElementById('topbar-title').textContent = pageTitles[name]||name;
+  }
+
+  // ─── CHAT ───
+  function sendMsg() {
+    const inp = document.getElementById('chat-input');
+    const val = inp.value.trim();
+    if(!val) return;
+    const msgs = document.getElementById('chat-msgs');
+    const div = document.createElement('div');
+    div.className='msg out';
+    const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    div.innerHTML = val+'<div class="msg-time">'+now+'</div>';
+    msgs.appendChild(div);
+    inp.value='';
+    msgs.scrollTop=msgs.scrollHeight;
+    setTimeout(()=>{
+      const rep=document.createElement('div');
+      rep.className='msg in';
+      rep.innerHTML='Thanks for reaching out! Our team will review and respond shortly.<div class="msg-time">'+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</div>';
+      msgs.appendChild(rep);
+      msgs.scrollTop=msgs.scrollHeight;
+    },1200);
+  }
+</script>
+</body>
+</html>
